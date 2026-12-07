@@ -393,25 +393,57 @@
       document.getElementById('lockScreen').classList.remove('hidden');
     }
 
+    // دالة اتصال تتخطى CORS تماماً عبر JSONP
+    function callAppsScript(params) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'gsCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const query = new URLSearchParams({ ...params, callback: callbackName }).toString();
+        const script = document.createElement('script');
+        
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("انتهت مهلة الاتصال — تأكد من نشر السكريبت بصلاحية Anyone واختيار New version"));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = function(response) {
+          cleanup();
+          resolve(response);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("فشل الاتصال بالسيرفر — تأكد أن صلاحية النشر في جوجل هي Anyone"));
+        };
+
+        script.src = `${SCRIPT_URL}?${query}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function fetchData() {
       setSyncStatus('loading');
       try {
-        const response = await fetch(`${SCRIPT_URL}?action=read`);
-        const result = await response.json();
+        const result = await callAppsScript({ action: 'read' });
 
-        if (result.status === 'success') {
+        if (result && result.status === 'success') {
           allUnits = result.data || [];
           updateBuildingDropdown();
           updateStats();
           renderUnits();
           setSyncStatus('connected');
         } else {
-          throw new Error(result.message);
+          throw new Error(result ? result.message : "استجابة غير صالحة");
         }
       } catch (error) {
         console.error(error);
         setSyncStatus('error');
-        showToast("تعذر الاتصال بقاعدة البيانات، تأكد من صلاحيات النشر (Anyone)", "error");
+        showToast(error.message, "error");
       } finally {
         document.getElementById('loadingState').classList.add('hidden');
       }
@@ -636,7 +668,7 @@
       saveBtn.innerHTML = `<span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>جاري الحفظ...</span>`;
 
       const rowIndex = document.getElementById('editRowIndex').value;
-      const payload = {
+      const params = {
         action: rowIndex ? 'update' : 'add',
         rowIndex: rowIndex,
         id: document.getElementById('editSerialId').value,
@@ -649,18 +681,16 @@
       };
 
       try {
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        showToast(rowIndex ? "تم إرسال التحديث لقاعدة البيانات" : "تم إرسال الوحدة الجديدة لقاعدة البيانات", "success");
-        closeModal();
-        setTimeout(() => fetchData(), 1200);
+        const result = await callAppsScript(params);
+        if (result && result.status === 'success') {
+          showToast(result.message || "تم الحفظ في قاعدة البيانات بنجاح", "success");
+          closeModal();
+          await fetchData();
+        } else {
+          throw new Error(result ? result.message : "فشل الحفظ");
+        }
       } catch (error) {
-        showToast("حدث خطأ أثناء الإرسال: " + error.message, "error");
+        showToast("خطأ: " + error.message, "error");
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerHTML = originalHtml;
@@ -672,15 +702,13 @@
 
       setSyncStatus('loading');
       try {
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'delete', rowIndex: rowIndex })
-        });
-
-        showToast("تم إرسال أمر الحذف وتحديث الترتيب", "success");
-        setTimeout(() => fetchData(), 1200);
+        const result = await callAppsScript({ action: 'delete', rowIndex: rowIndex });
+        if (result && result.status === 'success') {
+          showToast("تم حذف الوحدة وتحديث الترتيب", "success");
+          await fetchData();
+        } else {
+          throw new Error(result ? result.message : "فشل الحذف");
+        }
       } catch (error) {
         showToast("فشل الحذف: " + error.message, "error");
         setSyncStatus('error');
@@ -729,7 +757,7 @@
       toast.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3500);
+      }, 4000);
     }
 
     function escapeHtml(str) {
