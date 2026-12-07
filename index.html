@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة الوحدات والمخالفات | ProEstate OS</title>
+  
+  <!-- خطوط عربية فاخرة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- أيقونات Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            dark: {
+              950: '#060913',
+              900: '#0B1120',
+              800: '#111827',
+              700: '#1E293B',
+            },
+            brand: {
+              gold: '#D4AF37',
+              accent: '#3B82F6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* تأثيرات الزجاج الفاخر */
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* رادار التنبيهات للمخالفات */
+    @keyframes radar-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .radar-alert {
+      animation: radar-pulse 2s infinite;
+    }
+
+    @keyframes scan-line {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .radar-spinner {
+      animation: scan-line 4s linear infinite;
+    }
+
+    /* تخصيص شريط التمرير */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+  <!-- ==================== شاشة القفل والحماية (Security Lock Screen) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-[#060913] flex items-center justify-center p-4">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-40 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="glass-panel max-w-md w-full rounded-3xl p-8 text-center relative z-10 shadow-2xl border border-slate-800">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+        <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-white mb-1">نظام الإدارة الذكي</h1>
+      <p class="text-slate-400 text-sm mb-6">منصة محمية • أدخل رمز المرور للوصول لقاعدة البيانات</p>
+
+      <form id="unlockForm" class="space-y-4">
+        <input type="password" id="pinInput" maxlength="10" placeholder="••••" 
+          class="w-full text-center text-2xl tracking-[0.5em] font-bold bg-slate-900/90 border border-slate-700 focus:border-blue-500 rounded-2xl py-3.5 text-white outline-none transition" required autofocus />
+        <p id="pinError" class="text-red-400 text-xs hidden">رمز الدخول غير صحيح، حاول مرة أخرى</p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>فتح النظام</span>
+        </button>
+      </form>
+      <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-center gap-2 text-xs text-slate-500">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>اتصال مشفر بقاعدة البيانات السحابية</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== الهيدر العلوي ==================== -->
+  <header class="glass-panel sticky top-0 z-30 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20">
+          <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">مركز إدارة الوحدات</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">PRO</span>
+          </div>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncStatusText">متصل بقاعدة البيانات</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="fetchData()" title="مزامنة البيانات" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
+          <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
+          <span>تصدير</span>
+        </button>
+
+        <button onclick="lockSystem()" title="قفل الشاشة" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="openModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>إضافة وحدة</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== المحتوى الرئيسي ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- بطاقات الإحصائيات والرادار -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- إجمالي الوحدات -->
+      <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400 mb-1">إجمالي الوحدات المسجلة</p>
+          <h3 id="statTotal" class="text-3xl font-extrabold text-white">0</h3>
+          <p class="text-[11px] text-slate-500 mt-1">قاعدة بيانات محدثة لحظياً</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+          <i data-lucide="layers" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <!-- وحدات بدون مخالفات -->
+      <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400 mb-1">وحدات سليمة</p>
+          <h3 id="statClean" class="text-3xl font-extrabold text-emerald-400">0</h3>
+          <p class="text-[11px] text-emerald-500/80 mt-1">لا توجد أي ملاحظات</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <!-- رادار المخالفات -->
+      <div onclick="setFilter('violations')" class="glass-card rounded-2xl p-5 flex items-center justify-between cursor-pointer relative overflow-hidden group">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-red-500 radar-alert"></span>
+            <p class="text-xs font-bold text-red-400">رادار المخالفات</p>
+          </div>
+          <h3 id="statViolations" class="text-3xl font-extrabold text-white">0</h3>
+          <p class="text-[11px] text-slate-400 mt-1 group-hover:text-red-300 transition">اضغط لعرض الوحدات المخالفة</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 relative">
+          <i data-lucide="radar" class="w-6 h-6 radar-spinner"></i>
+        </div>
+      </div>
+
+      <!-- عدد العمارات -->
+      <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400 mb-1">العمارات النشطة</p>
+          <h3 id="statBuildings" class="text-3xl font-extrabold text-amber-400">0</h3>
+          <p class="text-[11px] text-slate-500 mt-1">توزيع العقارات المسجلة</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+          <i data-lucide="building" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط البحث الذكي والفلاتر -->
+    <section class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="searchInput" oninput="renderUnits()" 
+          placeholder="ابحث برقم الشقة، العمارة، اسم المالك، الوكيل، رقم الهاتف، أو نوع المخالفة..." 
+          class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-blue-500 rounded-xl pr-11 pl-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="filterAll" onclick="setFilter('all')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition">
+          الكل
+        </button>
+        <button id="filterViolations" onclick="setFilter('violations')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span>بها مخالفات</span>
+        </button>
+        <button id="filterClean" onclick="setFilter('clean')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60 transition">
+          سليمة فقط
+        </button>
+
+        <select id="buildingFilter" onchange="renderUnits()" class="bg-slate-800 border border-slate-700/60 text-slate-200 text-xs font-semibold rounded-xl px-3 py-2.5 outline-none focus:border-blue-500">
+          <option value="">كل العمارات</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- شريط تنبيه المخالفات الحي (يظهر فقط عند وجود مخالفات) -->
+    <div id="radarBanner" class="hidden glass-panel border-r-4 border-r-red-500 rounded-2xl p-4 flex items-center justify-between gap-4 bg-red-950/20">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-red-300">تنبيه رادار المخالفات النشط</h4>
+          <p id="radarBannerText" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="setFilter('violations')" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold border border-red-500/30 transition">
+        فحص المخالفات
+      </button>
+    </div>
+
+    <!-- حالة التحميل -->
+    <div id="loadingState" class="py-16 text-center">
+      <div class="w-12 h-12 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-slate-400 text-sm font-medium">جاري مزامنة البيانات مع السحابة...</p>
+    </div>
+
+    <!-- شبكة عرض الوحدات (Cards Grid) -->
+    <section id="unitsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 hidden">
+      <!-- يتم توليد البطاقات هنا ديناميكياً -->
+    </section>
+
+    <!-- حالة عدم وجود نتائج -->
+    <div id="emptyState" class="hidden glass-panel rounded-3xl py-16 px-4 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-slate-800/80 flex items-center justify-center mx-auto mb-4 text-slate-500">
+        <i data-lucide="folder-search" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-1">لا توجد وحدات مطابقة</h3>
+      <p class="text-slate-400 text-sm mb-5">جرب تغيير كلمات البحث أو أضف وحدة جديدة للنظام</p>
+      <button onclick="openModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+        + إضافة أول وحدة
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== نافذة الإضافة والتعديل (Modal) ==================== -->
+  <div id="unitModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative">
+      <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <h2 id="modalTitle" class="text-lg font-bold text-white">إضافة وحدة جديدة</h2>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="unitForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+        <input type="hidden" id="editRowIndex" />
+        <input type="hidden" id="editSerialId" />
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">رقم الشقة (B) *</label>
+            <input type="text" id="fieldApt" required placeholder="مثال: 12"
+              class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">رقم العمارة (C) *</label>
+            <input type="text" id="fieldBuilding" required placeholder="مثال: 5 أو أ"
+              class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">اسم المالك (D) *</label>
+          <input type="text" id="fieldOwner" required placeholder="الاسم ثلاثي أو رباعي"
+            class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">الوكيل / بتوكيل (E)</label>
+            <input type="text" id="fieldAgent" placeholder="اسم الوكيل (إن وجد)"
+              class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">رقم التليفون (F)</label>
+            <input type="tel" id="fieldPhone" dir="ltr" placeholder="01xxxxxxxxx"
+              class="w-full text-right bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <!-- خانة المخالفات المميزة -->
+        <div class="p-3.5 rounded-2xl bg-red-950/20 border border-red-500/25">
+          <label class="flex items-center gap-1.5 text-xs font-bold text-red-400 mb-1.5">
+            <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+            <span>المخالفات المسجلة على الشقة (G)</span>
+          </label>
+          <textarea id="fieldViolations" rows="2" placeholder="اتركها فارغة إذا كانت الشقة سليمة، أو اكتب تفاصيل المخالفة هنا..."
+            class="w-full bg-slate-950/80 border border-red-500/30 focus:border-red-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none"></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            إلغاء
+          </button>
+          <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>حفظ في قاعدة البيانات</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعارات منبثقة (Toast) -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-panel px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastMsg" class="text-xs font-bold text-white"></span>
+    </div>
+  </div>
+
+  <!-- ==================== البرمجة والربط السحابي ==================== -->
+  <script>
+    // 1. ضع رابط Web App URL الخاص بجوجل سكريبت هنا
+    const SCRIPT_URL = "ضع_رابط_جوجل_سكريبت_هنا";
+    
+    // 2. الرقم السري لقفل الشاشة (يمكنك تغييره لأي رقم)
+    const ACCESS_PIN = "1234";
+
+    let allUnits = [];
+    let currentFilter = 'all';
+
+    // تهيئة الأيقونات عند التحميل
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      checkAuth();
+    });
+
+    // نظام القفل والحماية
+    function checkAuth() {
+      if (sessionStorage.getItem('estate_unlocked') === 'true') {
+        document.getElementById('lockScreen').classList.add('hidden');
+        fetchData();
+      }
+    }
+
+    document.getElementById('unlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('pinInput').value;
+      if (input === ACCESS_PIN) {
+        sessionStorage.setItem('estate_unlocked', 'true');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('pinError').classList.add('hidden');
+        fetchData();
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+      }
+    });
+
+    function lockSystem() {
+      sessionStorage.removeItem('estate_unlocked');
+      document.getElementById('pinInput').value = '';
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    // جلب البيانات من جوجل شيت
+    async function fetchData() {
+      if (SCRIPT_URL === "ضع_رابط_جوجل_سكريبت_هنا" || !SCRIPT_URL.startsWith("http")) {
+        showToast("يرجى وضع رابط Google Apps Script في الكود أولاً", "error");
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+
+      setSyncStatus('loading');
+      try {
+        const response = await fetch(`${SCRIPT_URL}?action=read`);
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          allUnits = result.data || [];
+          updateBuildingDropdown();
+          updateStats();
+          renderUnits();
+          setSyncStatus('connected');
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        console.error(error);
+        setSyncStatus('error');
+        showToast("تعذر الاتصال بقاعدة البيانات، تأكد من الرابط والصلاحيات", "error");
+      } finally {
+        document.getElementById('loadingState').classList.add('hidden');
+      }
+    }
+
+    // تحديث الإحصائيات والرادار
+    function updateStats() {
+      const total = allUnits.length;
+      const violatedUnits = allUnits.filter(u => u.violations && u.violations.trim() !== "");
+      const violationsCount = violatedUnits.length;
+      const cleanCount = total - violationsCount;
+      const uniqueBuildings = new Set(allUnits.map(u => u.building.trim()).filter(Boolean)).size;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statClean').textContent = cleanCount;
+      document.getElementById('statViolations').textContent = violationsCount;
+      document.getElementById('statBuildings').textContent = uniqueBuildings;
+
+      const banner = document.getElementById('radarBanner');
+      if (violationsCount > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('radarBannerText').textContent = 
+          `رصد النظام عدد (${violationsCount}) وحدة مسجل عليها مخالفات وتحتاج إلى مراجعة فورية.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // تحديث قائمة العمارات في الفلتر
+    function updateBuildingDropdown() {
+      const select = document.getElementById('buildingFilter');
+      const currentVal = select.value;
+      const buildings = [...new Set(allUnits.map(u => u.building.trim()).filter(Boolean))].sort();
+      
+      select.innerHTML = '<option value="">كل العمارات</option>';
+      buildings.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = `عمارة ${b}`;
+        select.appendChild(opt);
+      });
+      select.value = currentVal;
+    }
+
+    // تغيير نوع الفلتر
+    function setFilter(type) {
+      currentFilter = type;
+      ['filterAll', 'filterViolations', 'filterClean'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = "px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60 transition flex items-center gap-1.5";
+      });
+
+      const activeBtn = type === 'all' ? 'filterAll' : (type === 'violations' ? 'filterViolations' : 'filterClean');
+      document.getElementById(activeBtn).className = "px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white transition flex items-center gap-1.5 shadow-md shadow-blue-600/20";
+      
+      renderUnits();
+    }
+
+    // عرض البطاقات
+    function renderUnits() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedBuilding = document.getElementById('buildingFilter').value;
+      const grid = document.getElementById('unitsGrid');
+      const empty = document.getElementById('emptyState');
+
+      const filtered = allUnits.filter(unit => {
+        const hasViolation = unit.violations && unit.violations.trim() !== "";
+        if (currentFilter === 'violations' && !hasViolation) return false;
+        if (currentFilter === 'clean' && hasViolation) return false;
+        if (selectedBuilding && unit.building.trim() !== selectedBuilding) return false;
+
+        if (!query) return true;
+        return (
+          (unit.apt && unit.apt.toLowerCase().includes(query)) ||
+          (unit.building && unit.building.toLowerCase().includes(query)) ||
+          (unit.owner && unit.owner.toLowerCase().includes(query)) ||
+          (unit.agent && unit.agent.toLowerCase().includes(query)) ||
+          (unit.phone && unit.phone.toLowerCase().includes(query)) ||
+          (unit.violations && unit.violations.toLowerCase().includes(query))
+        );
+      });
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = filtered.map(unit => {
+        const hasViolation = unit.violations && unit.violations.trim() !== "";
+        const cleanPhone = unit.phone ? unit.phone.replace(/\D/g, '') : '';
+        const waPhone = cleanPhone.startsWith('01') ? '2' + cleanPhone : cleanPhone;
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden ${hasViolation ? 'border-red-500/40' : ''}">
+            ${hasViolation ? '<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-amber-500 to-red-600"></div>' : ''}
+            
+            <div>
+              <!-- رأس البطاقة -->
+              <div class="flex items-start justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-extrabold text-slate-300">
+                    #${unit.id || '-'}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-base font-extrabold text-white">شقة ${escapeHtml(unit.apt)}</span>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-400 border border-blue-500/20">
+                        عمارة ${escapeHtml(unit.building)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                ${hasViolation 
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                      <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                      مخالفة
+                     </span>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      سليمة
+                     </span>`
+                }
+              </div>
+
+              <!-- تفاصيل المالك والوكيل -->
+              <div class="space-y-2.5 text-sm mb-4">
+                <div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+                  <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-blue-400"></i> المالك
+                  </span>
+                  <span class="font-bold text-slate-100 text-xs sm:text-sm">${escapeHtml(unit.owner) || 'غير مسجل'}</span>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+                  <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5 text-amber-400"></i> الوكيل
+                  </span>
+                  <span class="font-semibold text-slate-300 text-xs">${escapeHtml(unit.agent) || '—'}</span>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+                  <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-400"></i> التليفون
+                  </span>
+                  <span class="font-mono font-bold text-slate-200 text-xs" dir="ltr">${escapeHtml(unit.phone) || '—'}</span>
+                </div>
+              </div>
+
+              <!-- صندوق المخالفات (يظهر بوضوح إذا وجدت مخالفة) -->
+              ${hasViolation ? `
+                <div class="mb-4 p-3 rounded-xl bg-red-950/40 border border-red-500/30">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold text-red-400 mb-1">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                    <span>تفاصيل المخالفة:</span>
+                  </div>
+                  <p class="text-xs text-red-100 leading-relaxed">${escapeHtml(unit.violations)}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- أزرار التحكم السريع -->
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${cleanPhone ? `
+                  <a href="tel:${cleanPhone}" title="اتصال هاتفي" class="p-2 rounded-xl bg-slate-800 hover:bg-blue-600/20 text-slate-300 hover:text-blue-400 border border-slate-700/60 transition">
+                    <i data-lucide="phone-call" class="w-4 h-4"></i>
+                  </a>
+                  <a href="https://wa.me/${waPhone}" target="_blank" title="مراسلة واتساب" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </a>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick='openModal(${JSON.stringify(unit).replace(/'/g, "&#39;")})' class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 text-xs font-bold border border-slate-700/60 transition">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>تعديل</span>
+                </button>
+                <button onclick="deleteUnit(${unit.rowIndex}, '${escapeHtml(unit.apt)}')" title="حذف الوحدة" class="p-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // فتح نافذة الإضافة أو التعديل
+    function openModal(unit = null) {
+      const modal = document.getElementById('unitModal');
+      const title = document.getElementById('modalTitle');
+      
+      if (unit) {
+        title.textContent = `تعديل بيانات شقة (${unit.apt}) - عمارة (${unit.building})`;
+        document.getElementById('editRowIndex').value = unit.rowIndex;
+        document.getElementById('editSerialId').value = unit.id;
+        document.getElementById('fieldApt').value = unit.apt || '';
+        document.getElementById('fieldBuilding').value = unit.building || '';
+        document.getElementById('fieldOwner').value = unit.owner || '';
+        document.getElementById('fieldAgent').value = unit.agent || '';
+        document.getElementById('fieldPhone').value = unit.phone || '';
+        document.getElementById('fieldViolations').value = unit.violations || '';
+      } else {
+        title.textContent = "إضافة وحدة سكنية جديدة";
+        document.getElementById('unitForm').reset();
+        document.getElementById('editRowIndex').value = '';
+        document.getElementById('editSerialId').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('unitModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // إرسال البيانات (إضافة أو تعديل) إلى جوجل شيت
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const originalHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>جاري الحفظ...</span>`;
+
+      const rowIndex = document.getElementById('editRowIndex').value;
+      const payload = {
+        action: rowIndex ? 'update' : 'add',
+        rowIndex: rowIndex,
+        id: document.getElementById('editSerialId').value,
+        apt: document.getElementById('fieldApt').value.trim(),
+        building: document.getElementById('fieldBuilding').value.trim(),
+        owner: document.getElementById('fieldOwner').value.trim(),
+        agent: document.getElementById('fieldAgent').value.trim(),
+        phone: document.getElementById('fieldPhone').value.trim(),
+        violations: document.getElementById('fieldViolations').value.trim()
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showToast(rowIndex ? "تم تحديث البيانات في جوجل شيت بنجاح" : "تمت إضافة الوحدة الجديدة بنجاح", "success");
+          closeModal();
+          await fetchData();
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        showToast("حدث خطأ أثناء الحفظ: " + error.message, "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHtml;
+      }
+    }
+
+    // حذف وحدة
+    async function deleteUnit(rowIndex, aptName) {
+      if (!confirm(`هل أنت متأكد من حذف شقة (${aptName}) نهائياً من قاعدة البيانات؟`)) return;
+
+      setSyncStatus('loading');
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', rowIndex: rowIndex })
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showToast("تم حذف الوحدة وإعادة ترتيب التسلسل", "success");
+          await fetchData();
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        showToast("فشل الحذف: " + error.message, "error");
+        setSyncStatus('error');
+      }
+    }
+
+    // تصدير البيانات كملف CSV
+    function exportCSV() {
+      if (!allUnits.length) return showToast("لا توجد بيانات للتصدير", "error");
+      const headers = ["م", "رقم الشقة", "رقم العمارة", "المالك", "الوكيل", "رقم التليفون", "المخالفات"];
+      const rows = allUnits.map(u => [u.id, u.apt, u.building, u.owner, u.agent, u.phone, u.violations]);
+      
+      let csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `بيانات_الوحدات_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+
+    // أدوات مساعدة
+    function setSyncStatus(state) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      const icon = document.getElementById('refreshIcon');
+
+      if (state === 'loading') {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        text.textContent = "جاري المزامنة...";
+        icon.classList.add('animate-spin');
+      } else if (state === 'connected') {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "متصل ومحدث لحظياً";
+        icon.classList.remove('animate-spin');
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-500";
+        text.textContent = "خطأ في الاتصال";
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      icon.className = type === 'success' ? "w-2.5 h-2.5 rounded-full bg-emerald-400" : "w-2.5 h-2.5 rounded-full bg-red-500";
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
