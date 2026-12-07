@@ -649,21 +649,18 @@
       };
 
       try {
-        const response = await fetch(SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const result = await response.json();
 
-        if (result.status === 'success') {
-          showToast(rowIndex ? "تم تحديث البيانات في جوجل شيت بنجاح" : "تمت إضافة الوحدة الجديدة بنجاح", "success");
-          closeModal();
-          await fetchData();
-        } else {
-          throw new Error(result.message);
-        }
+        showToast(rowIndex ? "تم إرسال التحديث لقاعدة البيانات" : "تم إرسال الوحدة الجديدة لقاعدة البيانات", "success");
+        closeModal();
+        setTimeout(() => fetchData(), 1200);
       } catch (error) {
-        showToast("حدث خطأ أثناء الحفظ: " + error.message, "error");
+        showToast("حدث خطأ أثناء الإرسال: " + error.message, "error");
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerHTML = originalHtml;
@@ -675,18 +672,15 @@
 
       setSyncStatus('loading');
       try {
-        const response = await fetch(SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'delete', rowIndex: rowIndex })
         });
-        const result = await response.json();
 
-        if (result.status === 'success') {
-          showToast("تم حذف الوحدة وإعادة ترتيب التسلسل", "success");
-          await fetchData();
-        } else {
-          throw new Error(result.message);
-        }
+        showToast("تم إرسال أمر الحذف وتحديث الترتيب", "success");
+        setTimeout(() => fetchData(), 1200);
       } catch (error) {
         showToast("فشل الحذف: " + error.message, "error");
         setSyncStatus('error');
