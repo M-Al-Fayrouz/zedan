@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة الوحدات والمخالفات | ProEstate OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظام إدارة الوحدات والمخالفات الإدارية | ProEstate OS</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,10 +33,12 @@
   </script>
 
   <style>
-    body {
+    html, body {
       background-color: #060913;
       color: #F8FAFC;
       overflow-x: hidden;
+      touch-action: pan-y;
+      -ms-touch-action: pan-y;
     }
 
     .glass-panel {
@@ -66,14 +68,6 @@
       animation: radar-pulse 2s infinite;
     }
 
-    @keyframes scan-line {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .radar-spinner {
-      animation: scan-line 4s linear infinite;
-    }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0B1120; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -82,65 +76,70 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
 
-  <!-- ==================== شاشة القفل والحماية ==================== -->
-  <div id="lockScreen" class="fixed inset-0 z-50 bg-[#060913] flex items-center justify-center p-4">
-    <div class="glass-panel max-w-md w-full rounded-3xl p-8 text-center relative z-10 shadow-2xl border border-slate-800">
-      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-        <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
-      </div>
-      <h1 class="text-2xl font-bold text-white mb-1">نظام الإدارة الذكي</h1>
-      <p class="text-slate-400 text-sm mb-6">منصة محمية • أدخل رمز المرور للوصول لقاعدة البيانات</p>
+  <!-- ==================== نافذة إدخال باسورد لوحة الإدارة ==================== -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-7 text-center relative z-10 shadow-2xl border border-slate-700/80">
+      <button onclick="closeAdminAuth()" class="absolute top-4 left-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
 
-      <form id="unlockForm" class="space-y-4">
-        <input type="password" id="pinInput" maxlength="10" placeholder="••••" 
-          class="w-full text-center text-2xl tracking-[0.5em] font-bold bg-slate-900/90 border border-slate-700 focus:border-blue-500 rounded-2xl py-3.5 text-white outline-none transition" required autofocus />
-        <p id="pinError" class="text-red-400 text-xs hidden">رمز الدخول غير صحيح، حاول مرة أخرى</p>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+        <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+      </div>
+      <h2 class="text-xl font-bold text-white mb-1">دخول لوحة الإدارة</h2>
+      <p class="text-slate-400 text-xs mb-5">أدخل كلمة المرور لتفعيل التعديل والإضافة والحذف</p>
+
+      <form id="adminAuthForm" class="space-y-4">
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور"
+          class="w-full text-center text-lg tracking-wider font-bold bg-slate-900/90 border border-slate-700 focus:border-blue-500 rounded-2xl py-3 px-4 text-white outline-none transition" required />
+        <p id="adminPassError" class="text-red-400 text-xs hidden">كلمة المرور غير صحيحة</p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
           <i data-lucide="unlock" class="w-4 h-4"></i>
-          <span>فتح النظام</span>
+          <span>تفعيل وضع الإدارة</span>
         </button>
       </form>
-      <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-center gap-2 text-xs text-slate-500">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>اتصال مشفر بقاعدة البيانات السحابية</span>
-      </div>
     </div>
   </div>
 
   <!-- ==================== الهيدر العلوي ==================== -->
   <header class="glass-panel sticky top-0 z-30 border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20">
-          <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+      <!-- الشعار في اليمين (ضغط مستمر 5 ثوانٍ لفتح لوحة الإدارة) -->
+      <div id="brandTrigger" title="اضغط باستمرار 5 ثوانٍ لفتح لوحة الإدارة"
+        class="flex items-center gap-3 select-none cursor-pointer relative py-1 px-2 rounded-2xl hover:bg-slate-800/40 transition">
+        <div class="relative w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 overflow-hidden">
+          <i data-lucide="building-2" class="w-5 h-5 text-white relative z-10"></i>
+          <div id="holdProgressBar" class="absolute bottom-0 right-0 left-0 h-0 bg-amber-400/80 transition-none"></div>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">مركز إدارة الوحدات</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">PRO</span>
+            <span id="adminBadge" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">وضع الإدارة</span>
           </div>
           <p class="text-xs text-slate-400 flex items-center gap-1.5">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="syncStatusText">متصل بقاعدة البيانات</span>
+            <span id="holdHintText" class="text-[11px] text-amber-400 font-bold hidden"></span>
           </p>
         </div>
       </div>
 
+      <!-- أزرار التحكم (تظهر فقط في وضع الإدارة + زر التحديث) -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="fetchData(true)" title="تحديث قسري من الشيت" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+        <button onclick="fetchData(true)" title="تحديث البيانات" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
+        <button id="exportBtn" onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
           <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
-          <span>تصدير</span>
+          <span class="hidden sm:inline">تصدير</span>
         </button>
 
-        <button onclick="lockSystem()" title="قفل الشاشة" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition">
+        <button id="lockAdminBtn" onclick="lockAdminMode()" title="خروج من وضع الإدارة" class="hidden p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition">
           <i data-lucide="lock" class="w-4 h-4"></i>
         </button>
 
-        <button onclick="openModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition">
+        <button id="addUnitBtn" onclick="openModal()" class="hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>إضافة وحدة</span>
         </button>
@@ -151,7 +150,7 @@
   <!-- ==================== المحتوى الرئيسي ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- بطاقات الإحصائيات والرادار -->
+    <!-- بطاقات الإحصائيات -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
         <div>
@@ -168,7 +167,7 @@
         <div>
           <p class="text-xs font-medium text-slate-400 mb-1">وحدات سليمة</p>
           <h3 id="statClean" class="text-3xl font-extrabold text-emerald-400">0</h3>
-          <p class="text-[11px] text-emerald-500/80 mt-1">لا توجد أي ملاحظات</p>
+          <p class="text-[11px] text-emerald-500/80 mt-1">لا توجد أي مخالفات إدارية</p>
         </div>
         <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
           <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -179,13 +178,13 @@
         <div class="relative z-10">
           <div class="flex items-center gap-2 mb-1">
             <span class="w-2 h-2 rounded-full bg-red-500 radar-alert"></span>
-            <p class="text-xs font-bold text-red-400">رادار المخالفات</p>
+            <p class="text-xs font-bold text-red-400">مخالفات إدارية</p>
           </div>
           <h3 id="statViolations" class="text-3xl font-extrabold text-white">0</h3>
           <p class="text-[11px] text-slate-400 mt-1 group-hover:text-red-300 transition">اضغط لعرض الوحدات المخالفة</p>
         </div>
         <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 relative">
-          <i data-lucide="radar" class="w-6 h-6 radar-spinner"></i>
+          <i data-lucide="alert-octagon" class="w-6 h-6"></i>
         </div>
       </div>
 
@@ -206,7 +205,7 @@
       <div class="relative flex-1">
         <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
         <input type="text" id="searchInput" oninput="renderUnits()" 
-          placeholder="ابحث برقم الشقة، العمارة، اسم المالك، الوكيل، رقم الهاتف، أو نوع المخالفة..." 
+          placeholder="ابحث برقم الشقة، العمارة، اسم المالك، الوكيل، رقم الهاتف، أو المخالفات الإدارية..." 
           class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-blue-500 rounded-xl pr-11 pl-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
       </div>
 
@@ -216,7 +215,7 @@
         </button>
         <button id="filterViolations" onclick="setFilter('violations')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60 transition flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-red-500"></span>
-          <span>بها مخالفات</span>
+          <span>مخالفات إدارية</span>
         </button>
         <button id="filterClean" onclick="setFilter('clean')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/60 transition">
           سليمة فقط
@@ -228,19 +227,19 @@
       </div>
     </section>
 
-    <!-- شريط تنبيه المخالفات الحي -->
+    <!-- شريط تنبيه المخالفات الإدارية -->
     <div id="radarBanner" class="hidden glass-panel border-r-4 border-r-red-500 rounded-2xl p-4 flex items-center justify-between gap-4 bg-red-950/20">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
         <div>
-          <h4 class="text-sm font-bold text-red-300">تنبيه رادار المخالفات النشط</h4>
+          <h4 class="text-sm font-bold text-red-300">تنبيه مخالفات إدارية</h4>
           <p id="radarBannerText" class="text-xs text-slate-300 mt-0.5"></p>
         </div>
       </div>
       <button onclick="setFilter('violations')" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold border border-red-500/30 transition">
-        فحص المخالفات
+        عرض المخالفات الإدارية
       </button>
     </div>
 
@@ -259,15 +258,12 @@
         <i data-lucide="folder-search" class="w-8 h-8"></i>
       </div>
       <h3 class="text-lg font-bold text-white mb-1">لا توجد وحدات مطابقة</h3>
-      <p class="text-slate-400 text-sm mb-5">جرب تغيير كلمات البحث أو أضف وحدة جديدة للنظام</p>
-      <button onclick="openModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
-        + إضافة أول وحدة
-      </button>
+      <p class="text-slate-400 text-sm">جرب تغيير كلمات البحث أو اختيار فلتر آخر</p>
     </div>
 
   </main>
 
-  <!-- ==================== نافذة الإضافة والتعديل ==================== -->
+  <!-- ==================== نافذة الإضافة والتعديل (للإدارة فقط) ==================== -->
   <div id="unitModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative">
       <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
@@ -321,9 +317,9 @@
         <div class="p-3.5 rounded-2xl bg-red-950/20 border border-red-500/25">
           <label class="flex items-center gap-1.5 text-xs font-bold text-red-400 mb-1.5">
             <i data-lucide="alert-octagon" class="w-4 h-4"></i>
-            <span>المخالفات المسجلة على الشقة (G)</span>
+            <span>مخالفات إدارية مسجلة على الشقة (G)</span>
           </label>
-          <textarea id="fieldViolations" rows="2" placeholder="اتركها فارغة إذا كانت الشقة سليمة، أو اكتب تفاصيل المخالفة هنا..."
+          <textarea id="fieldViolations" rows="2" placeholder="اتركها فارغة إذا كانت الشقة سليمة، أو اكتب المخالفات الإدارية هنا..."
             class="w-full bg-slate-950/80 border border-red-500/30 focus:border-red-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none"></textarea>
         </div>
 
@@ -350,19 +346,146 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7EA6xNc3mNCJBv9t2tGASZG-3-TrUHm7bPuqAFM1rZKkRkQoAU4-J24zNqtTo71Uu/exec";
-    const ACCESS_PIN = "1234";
+    const ADMIN_PASSWORD = "2370z";
     const CACHE_KEY = "proestate_units_cache_v1";
 
     let allUnits = [];
     let currentFilter = 'all';
+    let isAdmin = false;
+
+    // منع الزوم نهائياً (Ctrl/Cmd + Wheel, Pinch, Double Tap)
+    document.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('gesturechange', (e) => e.preventDefault());
+    document.addEventListener('gestureend', (e) => e.preventDefault());
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      setupLongPressAdmin();
+      applyAdminUI();
       loadFromCacheImmediately();
-      checkAuth();
+      fetchData(allUnits.length === 0);
     });
 
-    // تحميل الكاش فوراً لسرعة استجابة لحظية
+    // ضغط مستمر 5 ثوانٍ متواصلة على الشعار العلوي اليمين
+    function setupLongPressAdmin() {
+      const trigger = document.getElementById('brandTrigger');
+      const bar = document.getElementById('holdProgressBar');
+      const hint = document.getElementById('holdHintText');
+
+      const holdDuration = 5000;
+      let startTime = 0;
+      let rafId = null;
+
+      function startHold(e) {
+        if (isAdmin) return;
+        e.preventDefault();
+        clearHold();
+        startTime = Date.now();
+        hint.classList.remove('hidden');
+
+        function tick() {
+          const elapsed = Date.now() - startTime;
+          const pct = Math.min(100, (elapsed / holdDuration) * 100);
+          const remainingSec = Math.max(0.1, ((holdDuration - elapsed) / 1000)).toFixed(1);
+
+          bar.style.height = pct + '%';
+          hint.textContent = `(${remainingSec}ث)`;
+
+          if (elapsed >= holdDuration) {
+            clearHold();
+            openAdminAuth();
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function clearHold() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        bar.style.height = '0%';
+        hint.classList.add('hidden');
+        hint.textContent = '';
+      }
+
+      trigger.addEventListener('mousedown', startHold);
+      trigger.addEventListener('touchstart', startHold, { passive: false });
+
+      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => {
+        trigger.addEventListener(ev, clearHold);
+      });
+    }
+
+    function openAdminAuth() {
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminPassError').classList.add('hidden');
+      const modal = document.getElementById('adminAuthModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('adminPassInput').focus(), 80);
+    }
+
+    function closeAdminAuth() {
+      const modal = document.getElementById('adminAuthModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('adminAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('adminPassInput').value.trim();
+      if (val === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem('proestate_admin_mode', 'true');
+        closeAdminAuth();
+        applyAdminUI();
+        renderUnits();
+        showToast("تم فتح وضع الإدارة بنجاح", "success");
+      } else {
+        document.getElementById('adminPassError').classList.remove('hidden');
+        document.getElementById('adminPassInput').value = '';
+      }
+    });
+
+    function lockAdminMode() {
+      isAdmin = false;
+      sessionStorage.removeItem('proestate_admin_mode');
+      closeModal();
+      applyAdminUI();
+      renderUnits();
+      showToast("تم العودة لوضع العرض فقط", "success");
+    }
+
+    function applyAdminUI() {
+      isAdmin = sessionStorage.getItem('proestate_admin_mode') === 'true';
+      const displayClass = isAdmin ? 'flex' : 'hidden';
+      const badgeClass = isAdmin ? 'inline-flex' : 'hidden';
+
+      document.getElementById('addUnitBtn').className = `${displayClass} items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition`;
+      document.getElementById('exportBtn').className = `${displayClass} items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition`;
+      document.getElementById('lockAdminBtn').className = `${displayClass} p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition`;
+      document.getElementById('adminBadge').className = `${badgeClass} items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30`;
+      lucide.createIcons();
+    }
+
     function loadFromCacheImmediately() {
       try {
         const cached = localStorage.getItem(CACHE_KEY);
@@ -379,33 +502,6 @@
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(allUnits));
       } catch (e) {}
-    }
-
-    function checkAuth() {
-      if (sessionStorage.getItem('estate_unlocked') === 'true') {
-        document.getElementById('lockScreen').classList.add('hidden');
-        fetchData(false);
-      }
-    }
-
-    document.getElementById('unlockForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('pinInput').value;
-      if (input === ACCESS_PIN) {
-        sessionStorage.setItem('estate_unlocked', 'true');
-        document.getElementById('lockScreen').classList.add('hidden');
-        document.getElementById('pinError').classList.add('hidden');
-        fetchData(allUnits.length === 0);
-      } else {
-        document.getElementById('pinError').classList.remove('hidden');
-        document.getElementById('pinInput').value = '';
-      }
-    });
-
-    function lockSystem() {
-      sessionStorage.removeItem('estate_unlocked');
-      document.getElementById('pinInput').value = '';
-      document.getElementById('lockScreen').classList.remove('hidden');
     }
 
     function callAppsScript(params, timeoutMs = 15000) {
@@ -483,7 +579,7 @@
       if (violationsCount > 0) {
         banner.classList.remove('hidden');
         document.getElementById('radarBannerText').textContent = 
-          `رصد النظام عدد (${violationsCount}) وحدة مسجل عليها مخالفات وتحتاج إلى مراجعة فورية.`;
+          `يوجد عدد (${violationsCount}) وحدة مسجل عليها مخالفات إدارية.`;
       } else {
         banner.classList.add('hidden');
       }
@@ -575,7 +671,7 @@
                 ${hasViolation 
                   ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
                       <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
-                      مخالفة
+                      مخالفة إدارية
                      </span>`
                   : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                       سليمة
@@ -610,7 +706,7 @@
                 <div class="mb-4 p-3 rounded-xl bg-red-950/40 border border-red-500/30">
                   <div class="flex items-center gap-1.5 text-[11px] font-bold text-red-400 mb-1">
                     <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                    <span>تفاصيل المخالفة:</span>
+                    <span>مخالفات إدارية:</span>
                   </div>
                   <p class="text-xs text-red-100 leading-relaxed">${escapeHtml(unit.violations)}</p>
                 </div>
@@ -626,18 +722,20 @@
                   <a href="https://wa.me/${waPhone}" target="_blank" title="مراسلة واتساب" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                   </a>
-                ` : ''}
+                ` : '<span class="text-[11px] text-slate-500">عرض فقط</span>'}
               </div>
 
-              <div class="flex items-center gap-1.5">
-                <button onclick='openModal(${JSON.stringify(unit).replace(/'/g, "&#39;")})' class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 text-xs font-bold border border-slate-700/60 transition">
-                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-                  <span>تعديل</span>
-                </button>
-                <button onclick="deleteUnit(${unit.rowIndex}, '${escapeHtml(unit.apt)}')" title="حذف الوحدة" class="p-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
+              ${isAdmin ? `
+                <div class="flex items-center gap-1.5">
+                  <button onclick='openModal(${JSON.stringify(unit).replace(/'/g, "&#39;")})' class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 text-xs font-bold border border-slate-700/60 transition">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    <span>تعديل</span>
+                  </button>
+                  <button onclick="deleteUnit(${unit.rowIndex}, '${escapeHtml(unit.apt)}')" title="حذف الوحدة" class="p-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
         `;
@@ -647,6 +745,7 @@
     }
 
     function openModal(unit = null) {
+      if (!isAdmin) return;
       const modal = document.getElementById('unitModal');
       const title = document.getElementById('modalTitle');
       
@@ -677,9 +776,9 @@
       modal.classList.remove('flex');
     }
 
-    // تحديث فوري في الواجهة + حفظ في الخلفية
     async function handleFormSubmit(e) {
       e.preventDefault();
+      if (!isAdmin) return;
       const rowIndexVal = document.getElementById('editRowIndex').value;
       const serialIdVal = document.getElementById('editSerialId').value;
 
@@ -708,7 +807,7 @@
       renderUnits();
       closeModal();
       setSyncStatus('loading');
-      showToast(isEdit ? "تم التحديث فوراً وجاري الحفظ في الشيت..." : "تمت الإضافة فوراً وجاري الحفظ في الشيت...", "success");
+      showToast(isEdit ? "تم التحديث فوراً وجاري الحفظ..." : "تمت الإضافة فوراً وجاري الحفظ...", "success");
 
       try {
         await callAppsScript({
@@ -730,6 +829,7 @@
     }
 
     async function deleteUnit(rowIndex, aptName) {
+      if (!isAdmin) return;
       if (!confirm(`هل أنت متأكد من حذف شقة (${aptName}) نهائياً؟`)) return;
 
       const backup = [...allUnits];
@@ -739,7 +839,7 @@
       updateStats();
       renderUnits();
       setSyncStatus('loading');
-      showToast("تم الحذف فوراً وجاري التحديث في الشيت...", "success");
+      showToast("تم الحذف فوراً وجاري التحديث...", "success");
 
       try {
         await callAppsScript({ action: 'delete', rowIndex: rowIndex });
@@ -755,8 +855,9 @@
     }
 
     function exportCSV() {
+      if (!isAdmin) return;
       if (!allUnits.length) return showToast("لا توجد بيانات للتصدير", "error");
-      const headers = ["م", "رقم الشقة", "رقم العمارة", "المالك", "الوكيل", "رقم التليفون", "المخالفات"];
+      const headers = ["م", "رقم الشقة", "رقم العمارة", "المالك", "الوكيل", "رقم التليفون", "مخالفات إدارية"];
       const rows = allUnits.map(u => [u.id, u.apt, u.building, u.owner, u.agent, u.phone, u.violations]);
       
       let csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(",")).join("\n");
