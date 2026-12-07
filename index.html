@@ -40,22 +40,21 @@
     }
 
     .glass-panel {
-      background: rgba(17, 24, 39, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .glass-card {
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.85) 100%);
       border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .glass-card:hover {
-      border-color: rgba(59, 130, 246, 0.4);
+      border-color: rgba(59, 130, 246, 0.45);
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
     }
 
     @keyframes radar-pulse {
@@ -85,11 +84,6 @@
 
   <!-- ==================== شاشة القفل والحماية ==================== -->
   <div id="lockScreen" class="fixed inset-0 z-50 bg-[#060913] flex items-center justify-center p-4">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-40 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
-      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
-    </div>
-
     <div class="glass-panel max-w-md w-full rounded-3xl p-8 text-center relative z-10 shadow-2xl border border-slate-800">
       <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
         <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
@@ -133,7 +127,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="fetchData()" title="مزامنة البيانات" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+        <button onclick="fetchData(true)" title="تحديث قسري من الشيت" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
         </button>
 
@@ -251,13 +245,13 @@
     </div>
 
     <!-- حالة التحميل -->
-    <div id="loadingState" class="py-16 text-center">
-      <div class="w-12 h-12 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-      <p class="text-slate-400 text-sm font-medium">جاري مزامنة البيانات مع السحابة...</p>
+    <div id="loadingState" class="py-12 text-center hidden">
+      <div class="w-10 h-10 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-slate-400 text-sm font-medium">جاري جلب البيانات...</p>
     </div>
 
     <!-- شبكة عرض الوحدات -->
-    <section id="unitsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 hidden"></section>
+    <section id="unitsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
 
     <!-- حالة عدم وجود نتائج -->
     <div id="emptyState" class="hidden glass-panel rounded-3xl py-16 px-4 text-center">
@@ -339,7 +333,7 @@
           </button>
           <button type="submit" id="saveBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition flex items-center gap-2">
             <i data-lucide="save" class="w-4 h-4"></i>
-            <span>حفظ في قاعدة البيانات</span>
+            <span>حفظ فوري</span>
           </button>
         </div>
       </form>
@@ -357,19 +351,40 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7EA6xNc3mNCJBv9t2tGASZG-3-TrUHm7bPuqAFM1rZKkRkQoAU4-J24zNqtTo71Uu/exec";
     const ACCESS_PIN = "1234";
+    const CACHE_KEY = "proestate_units_cache_v1";
 
     let allUnits = [];
     let currentFilter = 'all';
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      loadFromCacheImmediately();
       checkAuth();
     });
+
+    // تحميل الكاش فوراً لسرعة استجابة لحظية
+    function loadFromCacheImmediately() {
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          allUnits = JSON.parse(cached) || [];
+          updateBuildingDropdown();
+          updateStats();
+          renderUnits();
+        }
+      } catch (e) {}
+    }
+
+    function saveToCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(allUnits));
+      } catch (e) {}
+    }
 
     function checkAuth() {
       if (sessionStorage.getItem('estate_unlocked') === 'true') {
         document.getElementById('lockScreen').classList.add('hidden');
-        fetchData();
+        fetchData(false);
       }
     }
 
@@ -380,7 +395,7 @@
         sessionStorage.setItem('estate_unlocked', 'true');
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('pinError').classList.add('hidden');
-        fetchData();
+        fetchData(allUnits.length === 0);
       } else {
         document.getElementById('pinError').classList.remove('hidden');
         document.getElementById('pinInput').value = '';
@@ -393,17 +408,16 @@
       document.getElementById('lockScreen').classList.remove('hidden');
     }
 
-    // دالة اتصال تتخطى CORS تماماً عبر JSONP
-    function callAppsScript(params) {
+    function callAppsScript(params, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
         const callbackName = 'gsCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const query = new URLSearchParams({ ...params, callback: callbackName }).toString();
+        const query = new URLSearchParams({ ...params, callback: callbackName, _t: Date.now() }).toString();
         const script = document.createElement('script');
         
         const timeout = setTimeout(() => {
           cleanup();
-          reject(new Error("انتهت مهلة الاتصال — تأكد من نشر السكريبت بصلاحية Anyone واختيار New version"));
-        }, 12000);
+          reject(new Error("السيرفر أخذ وقتاً أطول من المعتاد، جرب تحديث الصفحة"));
+        }, timeoutMs);
 
         function cleanup() {
           clearTimeout(timeout);
@@ -418,7 +432,7 @@
 
         script.onerror = function() {
           cleanup();
-          reject(new Error("فشل الاتصال بالسيرفر — تأكد أن صلاحية النشر في جوجل هي Anyone"));
+          reject(new Error("خطأ في الاتصال بالسيرفر"));
         };
 
         script.src = `${SCRIPT_URL}?${query}`;
@@ -426,13 +440,17 @@
       });
     }
 
-    async function fetchData() {
+    async function fetchData(showLoader = true) {
       setSyncStatus('loading');
+      if (showLoader && allUnits.length === 0) {
+        document.getElementById('loadingState').classList.remove('hidden');
+      }
+
       try {
         const result = await callAppsScript({ action: 'read' });
-
         if (result && result.status === 'success') {
           allUnits = result.data || [];
+          saveToCache();
           updateBuildingDropdown();
           updateStats();
           renderUnits();
@@ -443,7 +461,7 @@
       } catch (error) {
         console.error(error);
         setSyncStatus('error');
-        showToast(error.message, "error");
+        if (allUnits.length === 0) showToast(error.message, "error");
       } finally {
         document.getElementById('loadingState').classList.add('hidden');
       }
@@ -523,13 +541,12 @@
       });
 
       if (filtered.length === 0) {
-        grid.classList.add('hidden');
+        grid.innerHTML = '';
         empty.classList.remove('hidden');
         return;
       }
 
       empty.classList.add('hidden');
-      grid.classList.remove('hidden');
       grid.innerHTML = filtered.map(unit => {
         const hasViolation = unit.violations && unit.violations.trim() !== "";
         const cleanPhone = unit.phone ? unit.phone.replace(/\D/g, '') : '';
@@ -660,18 +677,14 @@
       modal.classList.remove('flex');
     }
 
+    // تحديث فوري في الواجهة + حفظ في الخلفية
     async function handleFormSubmit(e) {
       e.preventDefault();
-      const saveBtn = document.getElementById('saveBtn');
-      const originalHtml = saveBtn.innerHTML;
-      saveBtn.disabled = true;
-      saveBtn.innerHTML = `<span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> <span>جاري الحفظ...</span>`;
+      const rowIndexVal = document.getElementById('editRowIndex').value;
+      const serialIdVal = document.getElementById('editSerialId').value;
 
-      const rowIndex = document.getElementById('editRowIndex').value;
-      const params = {
-        action: rowIndex ? 'update' : 'add',
-        rowIndex: rowIndex,
-        id: document.getElementById('editSerialId').value,
+      const unitData = {
+        id: serialIdVal || (allUnits.length + 1).toString(),
         apt: document.getElementById('fieldApt').value.trim(),
         building: document.getElementById('fieldBuilding').value.trim(),
         owner: document.getElementById('fieldOwner').value.trim(),
@@ -680,38 +693,64 @@
         violations: document.getElementById('fieldViolations').value.trim()
       };
 
+      const isEdit = Boolean(rowIndexVal);
+      if (isEdit) {
+        unitData.rowIndex = parseInt(rowIndexVal);
+        allUnits = allUnits.map(u => u.rowIndex === unitData.rowIndex ? unitData : u);
+      } else {
+        unitData.rowIndex = 8 + allUnits.length;
+        allUnits.push(unitData);
+      }
+
+      saveToCache();
+      updateBuildingDropdown();
+      updateStats();
+      renderUnits();
+      closeModal();
+      setSyncStatus('loading');
+      showToast(isEdit ? "تم التحديث فوراً وجاري الحفظ في الشيت..." : "تمت الإضافة فوراً وجاري الحفظ في الشيت...", "success");
+
       try {
-        const result = await callAppsScript(params);
-        if (result && result.status === 'success') {
-          showToast(result.message || "تم الحفظ في قاعدة البيانات بنجاح", "success");
-          closeModal();
-          await fetchData();
-        } else {
-          throw new Error(result ? result.message : "فشل الحفظ");
-        }
+        await callAppsScript({
+          action: isEdit ? 'update' : 'add',
+          rowIndex: rowIndexVal,
+          id: unitData.id,
+          apt: unitData.apt,
+          building: unitData.building,
+          owner: unitData.owner,
+          agent: unitData.agent,
+          phone: unitData.phone,
+          violations: unitData.violations
+        });
+        await fetchData(false);
       } catch (error) {
-        showToast("خطأ: " + error.message, "error");
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.innerHTML = originalHtml;
+        setSyncStatus('error');
+        showToast("تنبيه: لم يكتمل الحفظ في الشيت، اضغط تحديث لإعادة المحاولة", "error");
       }
     }
 
     async function deleteUnit(rowIndex, aptName) {
-      if (!confirm(`هل أنت متأكد من حذف شقة (${aptName}) نهائياً من قاعدة البيانات؟`)) return;
+      if (!confirm(`هل أنت متأكد من حذف شقة (${aptName}) نهائياً؟`)) return;
 
+      const backup = [...allUnits];
+      allUnits = allUnits.filter(u => u.rowIndex !== rowIndex);
+      saveToCache();
+      updateBuildingDropdown();
+      updateStats();
+      renderUnits();
       setSyncStatus('loading');
+      showToast("تم الحذف فوراً وجاري التحديث في الشيت...", "success");
+
       try {
-        const result = await callAppsScript({ action: 'delete', rowIndex: rowIndex });
-        if (result && result.status === 'success') {
-          showToast("تم حذف الوحدة وتحديث الترتيب", "success");
-          await fetchData();
-        } else {
-          throw new Error(result ? result.message : "فشل الحذف");
-        }
+        await callAppsScript({ action: 'delete', rowIndex: rowIndex });
+        await fetchData(false);
       } catch (error) {
-        showToast("فشل الحذف: " + error.message, "error");
+        allUnits = backup;
+        saveToCache();
+        updateStats();
+        renderUnits();
         setSyncStatus('error');
+        showToast("فشل الحذف في الشيت", "error");
       }
     }
 
@@ -739,11 +778,11 @@
         icon.classList.add('animate-spin');
       } else if (state === 'connected') {
         dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        text.textContent = "متصل ومحدث لحظياً";
+        text.textContent = "متصل ومحدث";
         icon.classList.remove('animate-spin');
       } else {
         dot.className = "w-2 h-2 rounded-full bg-red-500";
-        text.textContent = "خطأ في الاتصال";
+        text.textContent = "تأخر في المزامنة";
         icon.classList.remove('animate-spin');
       }
     }
@@ -757,7 +796,7 @@
       toast.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 4000);
+      }, 3000);
     }
 
     function escapeHtml(str) {
