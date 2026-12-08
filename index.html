@@ -130,11 +130,6 @@
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
         </button>
 
-        <button id="catalogBtn" onclick="openCatalogModal()" title="لائحة المخالفات" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition">
-          <i data-lucide="list-checks" class="w-4 h-4"></i>
-          <span class="hidden md:inline">لائحة المخالفات</span>
-        </button>
-
         <button id="exportBtn" onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
           <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
           <span class="hidden lg:inline">تصدير</span>
@@ -289,7 +284,7 @@
 
   </main>
 
-  <!-- ==================== موديل الشقة (إضافة / تعديل + اختيار المخالفة من اللائحة بالترتيب) ==================== -->
+  <!-- ==================== موديل الشقة (إضافة / تعديل + اختيار المخالفة من الشيت) ==================== -->
   <div id="unitModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
@@ -343,21 +338,21 @@
           </div>
         </div>
 
-        <!-- اختيار المخالفة من اللائحة المرتبة + عرض المخالفة والإجراء المقرر والغرامة -->
+        <!-- اختيار المخالفة من قائمة الشيت + عرض المخالفة والإجراء والغرامة -->
         <div class="p-4 rounded-2xl bg-red-950/20 border border-red-500/25 space-y-3">
           <div class="flex items-center justify-between">
             <label class="flex items-center gap-1.5 text-xs font-bold text-red-400">
               <i data-lucide="alert-octagon" class="w-4 h-4"></i>
-              <span>اختيار مخالفة من اللائحة (بالترتيب)</span>
+              <span>اختيار مخالفة على الشقة</span>
             </label>
             <button type="button" onclick="clearUnitViolation()" class="text-[11px] font-bold text-slate-400 hover:text-white">
               إزالة المخالفة (سليمة)
             </button>
           </div>
 
-          <!-- ملخص المخالفة المختارة على الشقة -->
+          <!-- المخالفة المختارة حالياً على الشقة -->
           <div id="selectedViolationBox" class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-            <div id="selectedViolationEmpty" class="text-xs text-slate-400">لم يتم اختيار مخالفة بعد (الشقة سليمة)</div>
+            <div id="selectedViolationEmpty" class="text-xs text-slate-400">اضغط على مخالفة من القائمة بالأسفل لتطبيقها على الشقة</div>
             <div id="selectedViolationDetails" class="hidden space-y-1">
               <div class="flex items-start justify-between gap-2">
                 <span id="selectedViolationName" class="text-xs sm:text-sm font-extrabold text-red-300"></span>
@@ -372,23 +367,22 @@
 
           <!-- قائمة المخالفات بالترتيب الموجود في الشيت -->
           <div class="space-y-1.5">
-            <p class="text-[11px] text-slate-400">اضغط على أي مخالفة لتطبيقها فوراً:</p>
-            <div id="quickViolationsList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+            <div id="quickViolationsList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- إضافة مخالفة جديدة بالترتيب في الشيت -->
+          <!-- إضافة غرامة جديدة (تُضاف في الشيت وتظهر فوراً في القائمة) -->
           <div class="pt-3 border-t border-slate-800/80 space-y-2">
-            <p class="text-[11px] font-bold text-amber-400">+ إضافة مخالفة جديدة (تنزل في نفس الترتيب وتُحفظ في الشيت):</p>
-            <input type="text" id="inlineNewCatName" placeholder="بيان المخالفة (مثال: تعديل واجهة)"
+            <p class="text-[11px] font-extrabold text-amber-400">إضافة غرامة جديدة</p>
+            <input type="text" id="inlineNewCatName" placeholder="بيان المخالفة (مثال: محاولة اقتحام بوابات خاصة)"
               class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
             <div class="grid grid-cols-12 gap-2">
-              <input type="text" id="inlineNewCatAction" placeholder="الإجراء المقرر (مثال: دفع غرامة + إزالة)"
+              <input type="text" id="inlineNewCatAction" placeholder="الإجراء المقرر (مثال: دفع غرامة + تطبيق القواعد)"
                 class="col-span-7 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
-              <input type="text" id="inlineNewCatPrice" placeholder="الغرامة (ج.م)"
+              <input type="text" id="inlineNewCatPrice" placeholder="الغرامة"
                 class="col-span-3 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-2.5 py-2 text-xs text-amber-300 font-bold outline-none" />
               <button type="button" onclick="addCatalogItemInline()"
                 class="col-span-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
-                إضافة
+                إضافة غرامة
               </button>
             </div>
           </div>
@@ -407,48 +401,6 @@
     </div>
   </div>
 
-  <!-- ==================== موديل لائحة المخالفات الكاملة (للأدمن فقط) ==================== -->
-  <div id="catalogModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="glass-panel max-w-xl w-full rounded-3xl p-6 shadow-2xl border border-slate-700/80 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
-            <i data-lucide="list-checks" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-white">لائحة المخالفات والغرامات</h2>
-            <p class="text-[11px] text-slate-400">مرتبة حسب الشيت • الغرامة ظاهرة للأدمن فقط</p>
-          </div>
-        </div>
-        <button onclick="closeCatalogModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form onsubmit="handleAddCatalogItem(event)" class="space-y-2.5 mb-5 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
-        <input type="text" id="newCatName" required placeholder="بيان المخالفة"
-          class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div class="sm:col-span-7">
-            <input type="text" id="newCatAction" required placeholder="الإجراء المقرر (مثال: دفع غرامة + تطبيق القواعد)"
-              class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
-          </div>
-          <div class="sm:col-span-3">
-            <input type="text" id="newCatPrice" required placeholder="الغرامة (ج.م)"
-              class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-amber-300 font-bold outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
-              إضافة
-            </button>
-          </div>
-        </div>
-      </form>
-
-      <div id="catalogListContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-    </div>
-  </div>
-
   <!-- إشعارات منبثقة -->
   <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="glass-panel px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
@@ -460,8 +412,8 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7EA6xNc3mNCJBv9t2tGASZG-3-TrUHm7bPuqAFM1rZKkRkQoAU4-J24zNqtTo71Uu/exec";
     const ADMIN_PASSWORD = "2370z";
-    const CACHE_KEY = "proestate_units_cache_v4";
-    const CATALOG_CACHE_KEY = "proestate_catalog_cache_v4";
+    const CACHE_KEY = "proestate_units_cache_v5";
+    const CATALOG_CACHE_KEY = "proestate_catalog_cache_v5";
 
     let allUnits = [];
     let violationCatalog = [];
@@ -584,7 +536,6 @@
       isAdmin = false;
       sessionStorage.removeItem('proestate_admin_mode');
       closeModal();
-      closeCatalogModal();
       applyAdminUI();
       updateStats();
       renderUnits();
@@ -597,7 +548,6 @@
       const badgeClass = isAdmin ? 'inline-flex' : 'hidden';
 
       document.getElementById('addUnitBtn').className = `${displayClass} items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition`;
-      document.getElementById('catalogBtn').className = `${displayClass} items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition`;
       document.getElementById('exportBtn').className = `${displayClass} items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition`;
       document.getElementById('lockAdminBtn').className = `${displayClass} p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition`;
       document.getElementById('adminBadge').className = `${badgeClass} items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30`;
@@ -673,7 +623,6 @@
           updateBuildingDropdown();
           updateStats();
           renderUnits();
-          renderCatalogList();
           renderQuickViolationsList();
           setSyncStatus('connected');
         } else {
@@ -858,7 +807,7 @@
                     </span>
                     ${isAdmin && hasPrice ? `
                       <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold">
-                        غرامة: ${escapeHtml(unit.violationPrice)} ج.م
+                        غرامة: ${escapeHtml(unit.violationPrice)}
                       </span>
                     ` : ''}
                   </div>
@@ -921,7 +870,7 @@
         document.getElementById('selectedViolationAction').textContent = vAction || 'غير محدد';
         const priceEl = document.getElementById('selectedViolationPrice');
         if (vPrice) {
-          priceEl.textContent = `${vPrice} ج.م`;
+          priceEl.textContent = `غرامة: ${vPrice}`;
           priceEl.classList.remove('hidden');
         } else {
           priceEl.classList.add('hidden');
@@ -929,11 +878,11 @@
       }
     }
 
-    // عرض المخالفات بنفس الترتيب الموجود في الشيت
+    // عرض المخالفات بالترتيب الموجود في العمود I من الشيت
     function renderQuickViolationsList() {
       const container = document.getElementById('quickViolationsList');
       if (!violationCatalog || violationCatalog.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-slate-500 py-2">لا توجد مخالفات في اللائحة بعد.</p>`;
+        container.innerHTML = `<p class="text-[11px] text-slate-500 py-2">لا توجد مخالفات في العمود I بعد، يمكنك إضافتها بالأسفل.</p>`;
         return;
       }
 
@@ -951,6 +900,7 @@
       `).join('');
     }
 
+    // الضغط على مخالفة يملأ المخالفة والإجراء المقرر والغرامة للشقة تلقائياً
     function selectCatalogViolation(idx) {
       const item = violationCatalog[idx];
       if (!item) return;
@@ -959,7 +909,7 @@
       document.getElementById('fieldViolationAction').value = item.action || '';
       document.getElementById('fieldViolationPrice').value = item.price || '';
       updateSelectedViolationPreview();
-      showToast(`تم اختيار: ${item.name}`, "success");
+      showToast(`تم تطبيق: ${item.name}`, "success");
     }
 
     function clearUnitViolation() {
@@ -969,7 +919,7 @@
       updateSelectedViolationPreview();
     }
 
-    // إضافة مخالفة جديدة بالترتيب وحفظها في الشيت وتطبيقها على الشقة
+    // إضافة غرامة جديدة: تُضاف في I, J, K في الشيت وتظهر فوراً وتُطبق على الشقة
     async function addCatalogItemInline() {
       if (!isAdmin) return;
       const nameEl = document.getElementById('inlineNewCatName');
@@ -985,20 +935,17 @@
         return;
       }
 
-      const newItem = {
+      violationCatalog.push({
         orderIndex: violationCatalog.length + 1,
         rowIndex: 0,
         name,
         action,
         price
-      };
+      });
 
-      violationCatalog.push(newItem);
       saveToCache();
       renderQuickViolationsList();
-      renderCatalogList();
 
-      // تطبيق المخالفة الجديدة مباشرة على الشقة المفتوحة
       document.getElementById('fieldViolations').value = name;
       document.getElementById('fieldViolationAction').value = action;
       document.getElementById('fieldViolationPrice').value = price;
@@ -1007,7 +954,7 @@
       nameEl.value = '';
       actionEl.value = '';
       priceEl.value = '';
-      showToast("تمت الإضافة بالترتيب وجاري الحفظ في الشيت...", "success");
+      showToast("تمت إضافة الغرامة وجاري الحفظ في الشيت...", "success");
 
       try {
         await callAppsScript({ action: 'addCatalog', name, action, price });
@@ -1134,88 +1081,6 @@
         setSyncStatus('error');
         showToast("فشل الحذف في الشيت", "error");
       }
-    }
-
-    function openCatalogModal() {
-      if (!isAdmin) return;
-      renderCatalogList();
-      const modal = document.getElementById('catalogModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCatalogModal() {
-      const modal = document.getElementById('catalogModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderCatalogList() {
-      const container = document.getElementById('catalogListContainer');
-      if (!violationCatalog || violationCatalog.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">لا توجد مخالفات في اللائحة بعد.</p>`;
-        return;
-      }
-
-      container.innerHTML = violationCatalog.map((item, idx) => `
-        <div class="flex items-start justify-between gap-2 bg-slate-900/90 px-3.5 py-2.5 rounded-xl border border-slate-800">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-extrabold text-white">${idx + 1}. ${escapeHtml(item.name)}</span>
-              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-extrabold border border-amber-500/30">
-                ${escapeHtml(item.price)} ج.م
-              </span>
-            </div>
-            <p class="text-[11px] text-emerald-300">${escapeHtml(item.action)}</p>
-          </div>
-          ${item.rowIndex ? `
-            <button type="button" onclick="deleteCatalogItem(${item.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition shrink-0">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          ` : ''}
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    async function handleAddCatalogItem(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const name = document.getElementById('newCatName').value.trim();
-      const action = document.getElementById('newCatAction').value.trim();
-      const price = document.getElementById('newCatPrice').value.trim();
-      if (!name) return;
-
-      violationCatalog.push({ orderIndex: violationCatalog.length + 1, rowIndex: 0, name, action, price });
-      saveToCache();
-      renderCatalogList();
-      renderQuickViolationsList();
-
-      document.getElementById('newCatName').value = '';
-      document.getElementById('newCatAction').value = '';
-      document.getElementById('newCatPrice').value = '';
-      showToast("تمت الإضافة بالترتيب وجاري الحفظ في الشيت...", "success");
-
-      try {
-        await callAppsScript({ action: 'addCatalog', name, action, price });
-        await fetchData(false);
-      } catch (err) {
-        showToast("تعذر الحفظ في الشيت", "error");
-      }
-    }
-
-    async function deleteCatalogItem(rowIndex) {
-      if (!isAdmin || !rowIndex) return;
-      violationCatalog = violationCatalog.filter(c => c.rowIndex !== rowIndex);
-      saveToCache();
-      renderCatalogList();
-      renderQuickViolationsList();
-      showToast("تم حذف المخالفة من اللائحة...", "success");
-
-      try {
-        await callAppsScript({ action: 'deleteCatalog', rowIndex });
-        await fetchData(false);
-      } catch (err) {}
     }
 
     function exportCSV() {
