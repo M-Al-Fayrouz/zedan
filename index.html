@@ -284,7 +284,7 @@
 
   </main>
 
-  <!-- ==================== موديل الشقة (إضافة / تعديل + اختيار المخالفة من الشيت) ==================== -->
+  <!-- ==================== موديل الشقة ==================== -->
   <div id="unitModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
@@ -338,7 +338,7 @@
           </div>
         </div>
 
-        <!-- اختيار المخالفة من قائمة الشيت + عرض المخالفة والإجراء والغرامة -->
+        <!-- اختيار المخالفة من الصفحة الثانية + عرض المخالفة والإجراء والغرامة -->
         <div class="p-4 rounded-2xl bg-red-950/20 border border-red-500/25 space-y-3">
           <div class="flex items-center justify-between">
             <label class="flex items-center gap-1.5 text-xs font-bold text-red-400">
@@ -350,7 +350,6 @@
             </button>
           </div>
 
-          <!-- المخالفة المختارة حالياً على الشقة -->
           <div id="selectedViolationBox" class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
             <div id="selectedViolationEmpty" class="text-xs text-slate-400">اضغط على مخالفة من القائمة بالأسفل لتطبيقها على الشقة</div>
             <div id="selectedViolationDetails" class="hidden space-y-1">
@@ -365,12 +364,10 @@
             </div>
           </div>
 
-          <!-- قائمة المخالفات بالترتيب الموجود في الشيت -->
           <div class="space-y-1.5">
             <div id="quickViolationsList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- إضافة غرامة جديدة (تُضاف في الشيت وتظهر فوراً في القائمة) -->
           <div class="pt-3 border-t border-slate-800/80 space-y-2">
             <p class="text-[11px] font-extrabold text-amber-400">إضافة غرامة جديدة</p>
             <input type="text" id="inlineNewCatName" placeholder="بيان المخالفة (مثال: محاولة اقتحام بوابات خاصة)"
@@ -412,15 +409,14 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7EA6xNc3mNCJBv9t2tGASZG-3-TrUHm7bPuqAFM1rZKkRkQoAU4-J24zNqtTo71Uu/exec";
     const ADMIN_PASSWORD = "2370z";
-    const CACHE_KEY = "proestate_units_cache_v5";
-    const CATALOG_CACHE_KEY = "proestate_catalog_cache_v5";
+    const CACHE_KEY = "proestate_units_cache_v6";
+    const CATALOG_CACHE_KEY = "proestate_catalog_cache_v6";
 
     let allUnits = [];
     let violationCatalog = [];
     let currentFilter = 'all';
     let isAdmin = false;
 
-    // منع الزوم نهائياً
     document.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.metaKey) e.preventDefault();
     }, { passive: false });
@@ -797,7 +793,6 @@
                 </div>
               </div>
 
-              <!-- المخالفة + الإجراء المقرر للجميع، والغرامة للأدمن فقط -->
               ${hasViolation ? `
                 <div class="mb-4 p-3 rounded-xl bg-red-950/40 border border-red-500/30 space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
@@ -878,11 +873,10 @@
       }
     }
 
-    // عرض المخالفات بالترتيب الموجود في العمود I من الشيت
     function renderQuickViolationsList() {
       const container = document.getElementById('quickViolationsList');
       if (!violationCatalog || violationCatalog.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-slate-500 py-2">لا توجد مخالفات في العمود I بعد، يمكنك إضافتها بالأسفل.</p>`;
+        container.innerHTML = `<p class="text-[11px] text-slate-500 py-2">لا توجد مخالفات في الصفحة الثانية بعد، يمكنك إضافتها بالأسفل.</p>`;
         return;
       }
 
@@ -900,7 +894,6 @@
       `).join('');
     }
 
-    // الضغط على مخالفة يملأ المخالفة والإجراء المقرر والغرامة للشقة تلقائياً
     function selectCatalogViolation(idx) {
       const item = violationCatalog[idx];
       if (!item) return;
@@ -919,7 +912,6 @@
       updateSelectedViolationPreview();
     }
 
-    // إضافة غرامة جديدة: تُضاف في I, J, K في الشيت وتظهر فوراً وتُطبق على الشقة
     async function addCatalogItemInline() {
       if (!isAdmin) return;
       const nameEl = document.getElementById('inlineNewCatName');
@@ -954,7 +946,7 @@
       nameEl.value = '';
       actionEl.value = '';
       priceEl.value = '';
-      showToast("تمت إضافة الغرامة وجاري الحفظ في الشيت...", "success");
+      showToast("تمت إضافة الغرامة وجاري الحفظ في الصفحة الثانية...", "success");
 
       try {
         await callAppsScript({ action: 'addCatalog', name, action, price });
