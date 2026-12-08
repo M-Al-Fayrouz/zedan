@@ -42,7 +42,7 @@
     }
 
     .glass-panel {
-      background: rgba(17, 24, 39, 0.8);
+      background: rgba(17, 24, 39, 0.85);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -87,7 +87,7 @@
         <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
       </div>
       <h2 class="text-xl font-bold text-white mb-1">دخول لوحة الإدارة</h2>
-      <p class="text-slate-400 text-xs mb-5">أدخل كلمة المرور لتفعيل التعديل والإضافة والحذف وإظهار الأرقام</p>
+      <p class="text-slate-400 text-xs mb-5">أدخل كلمة المرور لتفعيل التعديل والإضافة وإظهار الأرقام والأسعار</p>
 
       <form id="adminAuthForm" class="space-y-4">
         <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور"
@@ -103,7 +103,7 @@
 
   <!-- ==================== الهيدر العلوي ==================== -->
   <header class="glass-panel sticky top-0 z-30 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
       <!-- الشعار في اليمين (ضغط مستمر 5 ثوانٍ لفتح لوحة الإدارة) -->
       <div id="brandTrigger" title="اضغط باستمرار 5 ثوانٍ لفتح لوحة الإدارة"
         class="flex items-center gap-3 select-none cursor-pointer relative py-1 px-2 rounded-2xl hover:bg-slate-800/40 transition">
@@ -113,7 +113,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">مركز إدارة الوحدات</h1>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">مركز إدارة الوحدات</h1>
             <span id="adminBadge" class="hidden items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">وضع الإدارة</span>
           </div>
           <p class="text-xs text-slate-400 flex items-center gap-1.5">
@@ -125,21 +125,26 @@
       </div>
 
       <!-- أزرار التحكم -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
         <button onclick="fetchData(true)" title="تحديث البيانات" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
         </button>
 
-        <button id="exportBtn" onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
+        <button id="catalogBtn" onclick="openCatalogModal()" title="قائمة المخالفات وأسعارها" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span class="hidden md:inline">قائمة المخالفات</span>
+        </button>
+
+        <button id="exportBtn" onclick="exportCSV()" title="تصدير نسخة احتياطية" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition">
           <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
-          <span class="hidden sm:inline">تصدير</span>
+          <span class="hidden lg:inline">تصدير</span>
         </button>
 
         <button id="lockAdminBtn" onclick="lockAdminMode()" title="خروج من وضع الإدارة" class="hidden p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition">
           <i data-lucide="lock" class="w-4 h-4"></i>
         </button>
 
-        <button id="addUnitBtn" onclick="openModal()" class="hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition">
+        <button id="addUnitBtn" onclick="openModal()" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>إضافة وحدة</span>
         </button>
@@ -202,7 +207,7 @@
             <p class="text-xs font-bold text-red-400">مخالفات إدارية</p>
           </div>
           <h3 id="statViolations" class="text-3xl font-extrabold text-white">0</h3>
-          <p class="text-[11px] text-slate-400 mt-1 group-hover:text-red-300 transition">اضغط لعرض الوحدات المخالفة</p>
+          <p id="statViolationsSub" class="text-[11px] text-slate-400 mt-1 group-hover:text-red-300 transition">اضغط لعرض الوحدات المخالفة</p>
         </div>
         <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 relative">
           <i data-lucide="alert-octagon" class="w-6 h-6"></i>
@@ -284,15 +289,15 @@
 
   </main>
 
-  <!-- ==================== نافذة الإضافة والتعديل (للإدارة فقط) ==================== -->
+  <!-- ==================== نافذة الإضافة والتعديل للوحدة (للإدارة فقط) ==================== -->
   <div id="unitModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-700/80 my-8 relative max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
             <i data-lucide="home" class="w-5 h-5"></i>
           </div>
-          <h2 id="modalTitle" class="text-lg font-bold text-white">إضافة وحدة جديدة</h2>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-white">إضافة وحدة جديدة</h2>
         </div>
         <button onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -335,13 +340,39 @@
           </div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-red-950/20 border border-red-500/25">
-          <label class="flex items-center gap-1.5 text-xs font-bold text-red-400 mb-1.5">
-            <i data-lucide="alert-octagon" class="w-4 h-4"></i>
-            <span>مخالفات إدارية مسجلة على الشقة (G)</span>
-          </label>
-          <textarea id="fieldViolations" rows="2" placeholder="اتركها فارغة إذا كانت الشقة سليمة، أو اكتب المخالفات الإدارية هنا..."
+        <!-- قسم المخالفات الإدارية + الاختيارات الجاهزة + السعر (H) -->
+        <div class="p-4 rounded-2xl bg-red-950/20 border border-red-500/25 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-red-400">
+              <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+              <span>المخالفة الإدارية (تظهر للجميع في G)</span>
+            </label>
+            <button type="button" onclick="openCatalogModal()" class="text-[11px] font-bold text-amber-400 hover:underline">
+              + إدارة القائمة
+            </button>
+          </div>
+
+          <!-- اختيارات سريعة من جوجل شيت -->
+          <div id="quickViolationsWrapper" class="space-y-1.5">
+            <p class="text-[11px] text-slate-400">اضغط على مخالفة جاهزة لإضافتها وسعرها تلقائياً:</p>
+            <div id="quickViolationsChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <textarea id="fieldViolations" rows="2" placeholder="اكتب اسم المخالفة أو اختر من القائمة بالأعلى..."
             class="w-full bg-slate-950/80 border border-red-500/30 focus:border-red-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none"></textarea>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="flex-1">
+              <label class="block text-[11px] font-bold text-amber-400 mb-1">
+                سعر / قيمة المخالفة (عمود H • للأدمن فقط)
+              </label>
+              <input type="text" id="fieldViolationPrice" placeholder="مثال: 500"
+                class="w-full bg-slate-950/90 border border-amber-500/30 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm font-bold text-amber-300 placeholder-slate-600 outline-none" />
+            </div>
+            <button type="button" onclick="clearUnitViolation()" class="mt-5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+              مسح المخالفة
+            </button>
+          </div>
         </div>
 
         <div class="pt-3 flex items-center justify-end gap-3">
@@ -357,6 +388,46 @@
     </div>
   </div>
 
+  <!-- ==================== نافذة إدارة قائمة المخالفات وأسعارها (للأدمن فقط) ==================== -->
+  <div id="catalogModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 shadow-2xl border border-slate-700/80 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <i data-lucide="list-checks" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">قائمة المخالفات الإدارية وأسعارها</h2>
+            <p class="text-[11px] text-slate-400">محفوظة في جوجل شيت (ورقة ViolationsList)</p>
+          </div>
+        </div>
+        <button onclick="closeCatalogModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- إضافة نوع مخالفة جديد للقائمة -->
+      <form onsubmit="handleAddCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+        <div class="sm:col-span-7">
+          <input type="text" id="newCatName" required placeholder="اسم المخالفة (مثال: تعديل واجهة)"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div class="sm:col-span-3">
+          <input type="text" id="newCatPrice" required placeholder="السعر (500)"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-amber-300 font-bold outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full h-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+            إضافة
+          </button>
+        </div>
+      </form>
+
+      <!-- عرض القائمة المحفوظة -->
+      <div id="catalogListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- إشعارات منبثقة -->
   <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="glass-panel px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
@@ -368,10 +439,11 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7EA6xNc3mNCJBv9t2tGASZG-3-TrUHm7bPuqAFM1rZKkRkQoAU4-J24zNqtTo71Uu/exec";
     const ADMIN_PASSWORD = "2370z";
-    const CONTACT_PHONE = "01080800759";
-    const CACHE_KEY = "proestate_units_cache_v1";
+    const CACHE_KEY = "proestate_units_cache_v2";
+    const CATALOG_CACHE_KEY = "proestate_catalog_cache_v2";
 
     let allUnits = [];
+    let violationCatalog = [];
     let currentFilter = 'all';
     let isAdmin = false;
 
@@ -478,8 +550,9 @@
         sessionStorage.setItem('proestate_admin_mode', 'true');
         closeAdminAuth();
         applyAdminUI();
+        updateStats();
         renderUnits();
-        showToast("تم فتح وضع الإدارة وإظهار الأرقام", "success");
+        showToast("تم فتح وضع الإدارة وإظهار الأرقام والأسعار", "success");
       } else {
         document.getElementById('adminPassError').classList.remove('hidden');
         document.getElementById('adminPassInput').value = '';
@@ -490,9 +563,11 @@
       isAdmin = false;
       sessionStorage.removeItem('proestate_admin_mode');
       closeModal();
+      closeCatalogModal();
       applyAdminUI();
+      updateStats();
       renderUnits();
-      showToast("تم إخفاء الأرقام والعودة لوضع العرض", "success");
+      showToast("تم إخفاء الأرقام والأسعار والعودة لوضع العرض", "success");
     }
 
     function applyAdminUI() {
@@ -500,8 +575,9 @@
       const displayClass = isAdmin ? 'flex' : 'hidden';
       const badgeClass = isAdmin ? 'inline-flex' : 'hidden';
 
-      document.getElementById('addUnitBtn').className = `${displayClass} items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition`;
-      document.getElementById('exportBtn').className = `${displayClass} items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition`;
+      document.getElementById('addUnitBtn').className = `${displayClass} items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 transition`;
+      document.getElementById('catalogBtn').className = `${displayClass} items-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition`;
+      document.getElementById('exportBtn').className = `${displayClass} items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/70 transition`;
       document.getElementById('lockAdminBtn').className = `${displayClass} p-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700/70 transition`;
       document.getElementById('adminBadge').className = `${badgeClass} items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30`;
       lucide.createIcons();
@@ -509,9 +585,11 @@
 
     function loadFromCacheImmediately() {
       try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          allUnits = JSON.parse(cached) || [];
+        const cachedUnits = localStorage.getItem(CACHE_KEY);
+        const cachedCatalog = localStorage.getItem(CATALOG_CACHE_KEY);
+        if (cachedUnits) allUnits = JSON.parse(cachedUnits) || [];
+        if (cachedCatalog) violationCatalog = JSON.parse(cachedCatalog) || [];
+        if (allUnits.length) {
           updateBuildingDropdown();
           updateStats();
           renderUnits();
@@ -522,6 +600,7 @@
     function saveToCache() {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(allUnits));
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(violationCatalog));
       } catch (e) {}
     }
 
@@ -567,10 +646,13 @@
         const result = await callAppsScript({ action: 'read' });
         if (result && result.status === 'success') {
           allUnits = result.data || [];
+          violationCatalog = result.catalog || [];
           saveToCache();
           updateBuildingDropdown();
           updateStats();
           renderUnits();
+          renderCatalogList();
+          renderQuickViolationChips();
           setSyncStatus('connected');
         } else {
           throw new Error(result ? result.message : "استجابة غير صالحة");
@@ -591,10 +673,25 @@
       const cleanCount = total - violationsCount;
       const uniqueBuildings = new Set(allUnits.map(u => u.building.trim()).filter(Boolean)).size;
 
+      // حساب إجمالي أسعار المخالفات للأدمن فقط
+      const totalFineAmount = violatedUnits.reduce((sum, u) => {
+        const num = parseFloat((u.violationPrice || '').toString().replace(/[^\d.]/g, ''));
+        return sum + (isNaN(num) ? 0 : num);
+      }, 0);
+
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statClean').textContent = cleanCount;
       document.getElementById('statViolations').textContent = violationsCount;
       document.getElementById('statBuildings').textContent = uniqueBuildings;
+
+      const subEl = document.getElementById('statViolationsSub');
+      if (isAdmin && totalFineAmount > 0) {
+        subEl.textContent = `إجمالي القيمة: ${totalFineAmount.toLocaleString()} ج.م`;
+        subEl.className = "text-[11px] font-bold text-amber-400 mt-1";
+      } else {
+        subEl.textContent = "اضغط لعرض الوحدات المخالفة";
+        subEl.className = "text-[11px] text-slate-400 mt-1 group-hover:text-red-300 transition";
+      }
 
       const banner = document.getElementById('radarBanner');
       if (violationsCount > 0) {
@@ -666,6 +763,7 @@
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(unit => {
         const hasViolation = unit.violations && unit.violations.trim() !== "";
+        const hasPrice = unit.violationPrice && unit.violationPrice.toString().trim() !== "";
         const cleanPhone = unit.phone ? unit.phone.replace(/\D/g, '') : '';
         const waPhone = cleanPhone.startsWith('01') ? '2' + cleanPhone : cleanPhone;
 
@@ -727,11 +825,19 @@
                 </div>
               </div>
 
+              <!-- صندوق المخالفة الإدارية (الاسم للجميع، السعر للأدمن فقط) -->
               ${hasViolation ? `
                 <div class="mb-4 p-3 rounded-xl bg-red-950/40 border border-red-500/30">
-                  <div class="flex items-center gap-1.5 text-[11px] font-bold text-red-400 mb-1">
-                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                    <span>مخالفات إدارية:</span>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="flex items-center gap-1.5 text-[11px] font-bold text-red-400">
+                      <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                      <span>مخالفات إدارية:</span>
+                    </span>
+                    ${isAdmin && hasPrice ? `
+                      <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold">
+                        ${escapeHtml(unit.violationPrice)} ج.م
+                      </span>
+                    ` : ''}
                   </div>
                   <p class="text-xs text-red-100 leading-relaxed">${escapeHtml(unit.violations)}</p>
                 </div>
@@ -747,7 +853,7 @@
                   <a href="https://wa.me/${waPhone}" target="_blank" title="مراسلة واتساب" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600/20 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                   </a>
-                ` : '<span class="text-[11px] text-slate-500">الأرقام خاصة بالإدارة</span>'}
+                ` : '<span class="text-[11px] text-slate-500">الأرقام والأسعار للإدارة</span>'}
               </div>
 
               ${isAdmin ? `
@@ -769,8 +875,48 @@
       lucide.createIcons();
     }
 
+    // أزرار المخالفات الجاهزة داخل نافذة الشقة
+    function renderQuickViolationChips() {
+      const container = document.getElementById('quickViolationsChips');
+      const wrapper = document.getElementById('quickViolationsWrapper');
+      if (!violationCatalog || violationCatalog.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+      wrapper.classList.remove('hidden');
+      container.innerHTML = violationCatalog.map(item => `
+        <button type="button" onclick="applyQuickViolation('${escapeHtml(item.name).replace(/'/g, "\\'")}', '${escapeHtml(item.price).replace(/'/g, "\\'")}')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-red-500/20 text-slate-200 hover:text-red-200 border border-slate-700 hover:border-red-500/40 text-xs font-semibold transition">
+          <span>+ ${escapeHtml(item.name)}</span>
+          <span class="text-amber-400 font-bold">(${escapeHtml(item.price)})</span>
+        </button>
+      `).join('');
+    }
+
+    function applyQuickViolation(name, price) {
+      const vField = document.getElementById('fieldViolations');
+      const pField = document.getElementById('fieldViolationPrice');
+
+      const currentText = vField.value.trim();
+      if (!currentText) {
+        vField.value = name;
+      } else if (!currentText.includes(name)) {
+        vField.value = currentText + " + " + name;
+      }
+
+      const currentPrice = parseFloat((pField.value || '').toString().replace(/[^\d.]/g, '')) || 0;
+      const addedPrice = parseFloat((price || '').toString().replace(/[^\d.]/g, '')) || 0;
+      pField.value = (currentPrice + addedPrice).toString();
+    }
+
+    function clearUnitViolation() {
+      document.getElementById('fieldViolations').value = '';
+      document.getElementById('fieldViolationPrice').value = '';
+    }
+
     function openModal(unit = null) {
       if (!isAdmin) return;
+      renderQuickViolationChips();
       const modal = document.getElementById('unitModal');
       const title = document.getElementById('modalTitle');
       
@@ -784,6 +930,7 @@
         document.getElementById('fieldAgent').value = unit.agent || '';
         document.getElementById('fieldPhone').value = unit.phone || '';
         document.getElementById('fieldViolations').value = unit.violations || '';
+        document.getElementById('fieldViolationPrice').value = unit.violationPrice || '';
       } else {
         title.textContent = "إضافة وحدة سكنية جديدة";
         document.getElementById('unitForm').reset();
@@ -814,7 +961,8 @@
         owner: document.getElementById('fieldOwner').value.trim(),
         agent: document.getElementById('fieldAgent').value.trim(),
         phone: document.getElementById('fieldPhone').value.trim(),
-        violations: document.getElementById('fieldViolations').value.trim()
+        violations: document.getElementById('fieldViolations').value.trim(),
+        violationPrice: document.getElementById('fieldViolationPrice').value.trim()
       };
 
       const isEdit = Boolean(rowIndexVal);
@@ -844,7 +992,8 @@
           owner: unitData.owner,
           agent: unitData.agent,
           phone: unitData.phone,
-          violations: unitData.violations
+          violations: unitData.violations,
+          violationPrice: unitData.violationPrice
         });
         await fetchData(false);
       } catch (error) {
@@ -879,11 +1028,86 @@
       }
     }
 
+    // إدارة قائمة المخالفات وأسعارها
+    function openCatalogModal() {
+      if (!isAdmin) return;
+      renderCatalogList();
+      const modal = document.getElementById('catalogModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCatalogModal() {
+      const modal = document.getElementById('catalogModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCatalogList() {
+      const container = document.getElementById('catalogListContainer');
+      if (!violationCatalog || violationCatalog.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">لا توجد مخالفات محفوظة في القائمة بعد. أضف أول مخالفة وسعرها بالأعلى.</p>`;
+        return;
+      }
+
+      container.innerHTML = violationCatalog.map(item => `
+        <div class="flex items-center justify-between bg-slate-900/90 px-3.5 py-2.5 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">${escapeHtml(item.name)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-extrabold border border-amber-500/30">
+              ${escapeHtml(item.price)} ج.م
+            </span>
+          </div>
+          <button type="button" onclick="deleteCatalogItem(${item.rowIndex})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function handleAddCatalogItem(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const name = document.getElementById('newCatName').value.trim();
+      const price = document.getElementById('newCatPrice').value.trim();
+      if (!name || !price) return;
+
+      violationCatalog.push({ rowIndex: violationCatalog.length + 2, name, price });
+      saveToCache();
+      renderCatalogList();
+      renderQuickViolationChips();
+      document.getElementById('newCatName').value = '';
+      document.getElementById('newCatPrice').value = '';
+      showToast("تمت إضافة المخالفة للقائمة وجاري الحفظ...", "success");
+
+      try {
+        await callAppsScript({ action: 'addCatalog', name, price });
+        await fetchData(false);
+      } catch (err) {
+        showToast("تعذر الحفظ في الشيت", "error");
+      }
+    }
+
+    async function deleteCatalogItem(rowIndex) {
+      if (!isAdmin) return;
+      violationCatalog = violationCatalog.filter(c => c.rowIndex !== rowIndex);
+      saveToCache();
+      renderCatalogList();
+      renderQuickViolationChips();
+      showToast("تم حذف البند من القائمة...", "success");
+
+      try {
+        await callAppsScript({ action: 'deleteCatalog', rowIndex });
+        await fetchData(false);
+      } catch (err) {}
+    }
+
     function exportCSV() {
       if (!isAdmin) return;
       if (!allUnits.length) return showToast("لا توجد بيانات للتصدير", "error");
-      const headers = ["م", "رقم الشقة", "رقم العمارة", "المالك", "الوكيل", "رقم التليفون", "مخالفات إدارية"];
-      const rows = allUnits.map(u => [u.id, u.apt, u.building, u.owner, u.agent, u.phone, u.violations]);
+      const headers = ["م", "رقم الشقة", "رقم العمارة", "المالك", "الوكيل", "رقم التليفون", "مخالفات إدارية", "سعر المخالفة"];
+      const rows = allUnits.map(u => [u.id, u.apt, u.building, u.owner, u.agent, u.phone, u.violations, u.violationPrice]);
       
       let csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
